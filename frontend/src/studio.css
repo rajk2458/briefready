@@ -4,6 +4,7 @@
   --blur: blur(24px); --radius: 26px; --ease: all .35s cubic-bezier(.22,1,.36,1); }
 :root[data-theme="light"] { --base: #f7f4f1; --base-2: #efeaf2; --ink: #15141a; --muted: rgba(21,20,26,.62); --glass: rgba(255,255,255,.6); --line: rgba(21,20,26,.14); --shine: rgba(255,255,255,.8); }
 
+
 .studio { min-height: 100vh; color: var(--ink); font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif; overflow-x: hidden;
   background: radial-gradient(60% 40% at 0% 0%, color-mix(in srgb, var(--violet) 26%, transparent), transparent),
     radial-gradient(55% 40% at 100% 30%, color-mix(in srgb, var(--rose) 18%, transparent), transparent),
