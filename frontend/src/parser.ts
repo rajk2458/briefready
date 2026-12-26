@@ -4,7 +4,9 @@ const GAPS: [string, RegExp, string][] = [
   ['Budget', /(₹|\$|€|\bbudget\b|\brs\.?\s?\d)/i, 'What budget range have you set?'],
   ['Pages or screens', /\b(pages?|screens?)\b/i, 'Which pages or screens are needed?'],
   ['Content owner', /\b(content|text|copy|images?|photos?)\b/i, 'Who will provide the text and images?'],
-  ['Features', /\b(login|payments?|form|search|booking|cart|dashboard|chat|gallery)\b/i, 'Which features must it include?'],
+  ['Features', /\b(login|payments?|form|search|booking|cart|dashboard|chat|gallery|features?)\b/i, 'Which features must it include?'],
+  ['Target audience', /\b(audience|customers?|users?|students?|visitors?)\b/i, 'Who is the target audience?'],
+  ['Hosting and domain', /\b(hosting|domain|vercel|server)\b/i, 'Do you already have hosting and a domain?'],
 ];
 export function analyze(text: string) {
   const sentences = text.split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
