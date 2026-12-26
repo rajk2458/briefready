@@ -13,6 +13,11 @@ const templates = {
   Redesign: 'Redesign our dashboard to look clean and professional. Budget is ₹20,000.',
 };
 
+const things = (r: Result) => r.items.filter(i => /(website|app|page|form|gallery|dashboard|login|logo|search|booking|payment|cart|chat)/i.test(i.text)).map(i => i.text);
+const level = (n: number) => n >= 80 ? 'high' : n >= 50 ? 'mid' : 'low';
+const icons: Record<string, string> = { Website: 'M3 5h18v14H3zM3 9h18', 'Mobile app': 'M7 3h10v18H7zM11 18h2', Redesign: 'M4 20l4-1L19 8l-3-3L5 16z' };
+const Icon = ({ d }: { d: string }) => <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d={d} /></svg>;
+
 function App() {
   const [briefs, setBriefs] = useState<Brief[]>(() => {
     const old = read<any>('briefready', null);
@@ -23,14 +28,19 @@ function App() {
   const [tab, setTab] = useState('Questions');
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const [all, setAll] = useState(false);
   useEffect(() => { try { localStorage.setItem('briefs', JSON.stringify(briefs)); } catch {} }, [briefs]);
   const b = briefs.find(x => x.id === id);
   const r = b?.result;
   const update = (patch: Partial<Brief>) => setBriefs(briefs.map(x => x.id === id ? { ...x, ...patch } : x));
   const run = async (input: string) => {
-    const next = { id: id ?? Date.now(), text: input, result: await analyze(input), done: [] };
-    setText(input); setId(next.id); setAnswers({}); setNote('Analysis ready');
-    setBriefs([next, ...briefs.filter(x => x.id !== next.id)]);
+    setError('');
+    try {
+      const next = { id: id ?? Date.now(), text: input, result: await analyze(input), done: [] };
+      setText(input); setId(next.id); setAnswers({}); setNote('Analysis ready');
+      setBriefs([next, ...briefs.filter(x => x.id !== next.id)]);
+    } catch (e) { setError((e as Error).message); }
   };
   const open = (x?: Brief) => { setId(x?.id ?? null); setText(x?.text ?? ''); setAnswers({}); setNote(''); };
   const list = (s: string) => r!.items.filter(i => i.status === s).map(i => '- ' + i.text).join('\n') || '- None';
@@ -39,20 +49,33 @@ function App() {
   const copy = (t: string) => navigator.clipboard.writeText(t).then(() => setNote('Copied'), () => setNote('Copy failed'));
   const added = r?.missing.filter(m => answers[m]?.trim()).map(m => `${m}: ${answers[m].trim()}.`) ?? [];
 
+  const shown = b ?? { id: 204, text: templates.Website, result: null };
+  const pct = b ? score(b.result) : 46;
+  const gaps = b ? b.result.missing : ['Deadline', 'Budget', 'Hosting and domain'];
+  const items = b ? things(b.result) : ['Website', 'Contact form'];
+
   return <MotionConfig reducedMotion="user">
-    <nav className="bar"><b>BriefReady</b><button onClick={() => open()}>+ New brief</button></nav>
-    <main className="mx-auto grid max-w-5xl gap-5 p-4 lg:grid-cols-[2fr_1fr]">
-      <div className="min-w-0 space-y-5">
-        <h1 className="text-3xl font-bold">Turn unclear requests into clear briefs.</h1>
+    <header className="bar">
+      <span className="flex items-center gap-2"><span className="logo"><Icon d="M6 3h9l4 4v14H6zM9 13l2 2 4-4" /></span><b className="display text-xl">BriefReady</b></span>
+      <button onClick={() => { open(); window.scrollTo(0, 0); }}>+ New brief</button>
+    </header>
+    <main className="mx-auto grid max-w-6xl items-start gap-5 p-4 md:grid-cols-[58fr_42fr]">
+      <div className="min-w-0 space-y-5 md:col-start-1">
+        <div className="space-y-3">
+          <p className="pill-live"><i />BRIEF STUDIO · RUNS IN YOUR BROWSER</p>
+          <h1>Turn unclear requests into <span className="mark">clear briefs.</span></h1>
+          <p className="muted">Paste a messy client note. Spot scope gaps, deliverables & clarity score in seconds.</p>
+        </div>
         <section className="card space-y-3">
-          <div className="flex justify-between"><b>Raw client request</b><small>{text.length}/10000</small></div>
-          <textarea aria-label="Client request" className="field h-32" maxLength={10000} value={text} onChange={e => setText(e.target.value)} placeholder="Paste the client’s message" />
-          <div className="flex flex-wrap gap-2">
-            <button className="btn" disabled={text.trim().length < 10} onClick={() => run(text)}>Analyse request →</button>
-            <button onClick={() => setText('')}>Clear</button>
+          <div className="flex justify-between gap-2"><label htmlFor="req" className="flex items-center gap-2 font-bold"><Icon d="M4 6h16M4 12h16M4 18h10" />Raw client request</label><span className="mono">{text.length}/10000</span></div>
+          <textarea id="req" className="field min-h-[120px]" maxLength={10000} value={text} onChange={e => setText(e.target.value)} placeholder="Paste the client’s message" />
+          <button className="btn w-full sm:w-auto" disabled={text.trim().length < 10} onClick={() => run(text)}>Analyse request →</button>
+          <div className="flex flex-wrap items-center gap-2">
+            {Object.entries(templates).map(([n, t]) => <button key={n} className="chip" aria-pressed={text === t} onClick={() => { open(); setText(t); }}><Icon d={icons[n]} />{n}</button>)}
+            <button className="link ml-auto" onClick={() => setText('')}>Clear</button>
           </div>
-          <div className="flex flex-wrap items-center gap-2"><small>Examples:</small>{Object.entries(templates).map(([n, t]) => <button key={n} onClick={() => { open(); setText(t); }}>{n}</button>)}</div>
-          <p role="status">{note}</p>
+          {error && <div role="alert" className="alert">{error} <button onClick={() => run(text)}>Retry</button></div>}
+          <p role="status" className="muted">{note}</p>
         </section>
         {r && b && <motion.section key={b.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="card space-y-3">
           <div className="flex flex-wrap gap-2">{['Questions', 'Requirements', 'Brief', 'Checklist'].map(t => <button key={t} aria-pressed={t === tab} onClick={() => setTab(t)}>{t}</button>)}</div>
@@ -74,22 +97,29 @@ function App() {
             {r.items.map(i => <label key={i.id} className="flex gap-3"><input type="checkbox" checked={b.done.includes(i.id)} onChange={() => update({ done: b.done.includes(i.id) ? b.done.filter(d => d !== i.id) : [...b.done, i.id] })} />{i.text}</label>)}</>}
         </motion.section>}
       </div>
-      <aside className="space-y-5">
-        {r && <>
-          <section className="card !bg-[#FFE0DB]">
-            <small>CLARITY SCORE</small><p className="text-5xl font-bold">{score(r)}%</p>
-            <b>{score(r) >= 75 ? 'Nearly ready' : 'Needs clarity'}</b><progress className="w-full" max={100} value={score(r)} />
-          </section>
-          <section className="card space-y-2"><b>Scope gaps ({r.missing.length})</b>{r.missing.map(m => <p key={m} className="tag block">{m}</p>)}</section>
-        </>}
-        <section className="card space-y-2"><b>Recent briefs</b>
-          {!briefs.length && <p>Analyse a request to save it here.</p>}
-          {briefs.map(x => <div key={x.id} className="flex gap-2">
-            <button className="min-w-0 flex-1 truncate text-left" aria-pressed={x.id === id} onClick={() => open(x)}>{x.text.slice(0, 40)} · {score(x.result)}%</button>
-            <button aria-label="Delete brief" onClick={() => { setBriefs(briefs.filter(y => y.id !== x.id)); if (x.id === id) open(); }}>✕</button></div>)}
+      <aside className="min-w-0 space-y-5 md:col-start-2 md:row-span-2 md:row-start-1">
+        <section className="card card-coral space-y-3">
+          <div className="flex flex-wrap justify-between gap-2"><span className="mono">{b ? 'LAST ANALYSED' : 'SAMPLE PREVIEW'} · BR-{String(shown.id).slice(-3)}</span><span className="tag">{pct >= 80 ? 'Brief Ready' : 'Needs Clarity'}</span></div>
+          <div className="flex items-center gap-3"><span className="mono text-5xl">{pct}%</span><b className="line-clamp-2 min-w-0">{shown.text}</b></div>
+          <progress aria-label="Clarity score" max={100} value={pct} />
+          <div className="grid grid-cols-2 gap-2">{([['Scope Gaps', gaps], ['Deliverables', items]] as const).map(([n, l]) => <div key={n} className="mini"><b>{n}</b> <span className="mono">{l.length}</span><p className="muted truncate">{l[0] ?? 'None found'}</p></div>)}</div>
         </section>
+        {b && <section className="card space-y-3">
+          <h2>Scope gaps</h2><div className="flex flex-wrap gap-2">{gaps.length ? gaps.map(g => <span key={g} className="tag">{g}</span>) : <p>None detected</p>}</div>
+          <h2>Deliverables</h2>{items.length ? items.map(i => <p key={i}>• {i}</p>) : <p>None detected</p>}
+        </section>}
       </aside>
+      <section className="min-w-0 space-y-3 md:col-start-1">
+        <div className="flex items-center justify-between"><h2>Recent briefs</h2>{briefs.length > 3 && <button className="link" onClick={() => setAll(!all)}>{all ? 'Show less' : 'View all →'}</button>}</div>
+        {!briefs.length && <p className="card-subtle muted">Analyse a request to save it here.</p>}
+        {(all ? briefs : briefs.slice(0, 3)).map(x => <div key={x.id} className="card-subtle flex items-center gap-2">
+          <button className="link min-w-0 flex-1 truncate text-left" aria-current={x.id === id} onClick={() => open(x)}>{x.text}</button>
+          <span className={'tag mono chip-score-' + level(score(x.result))}>{score(x.result)}%</span>
+          <button aria-label="Delete brief" onClick={() => { setBriefs(briefs.filter(y => y.id !== x.id)); if (x.id === id) open(); }}>×</button>
+        </div>)}
+      </section>
     </main>
+    <footer className="muted p-4 text-center text-sm">Built with BriefReady · Fast, structured project scoping</footer>
   </MotionConfig>;
 }
 createRoot(document.getElementById('root')!).render(<App />);
