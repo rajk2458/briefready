@@ -1,0 +1,3 @@
+{"name":"briefready","private":true,"workspaces":["backend","frontend"],
+"scripts":{"dev":"concurrently \"npm run dev -w backend\" \"npm run dev -w frontend\"","build":"npm run build -ws","test":"npm test -w backend"},
+"devDependencies":{"concurrently":"^9"}}
