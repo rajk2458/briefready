@@ -43,3 +43,16 @@
   .chip-score-high { background: #B8EC6A; }
   .alert { background: #FCD5D1; border: 1.75px solid #1E1E1B; border-radius: 12px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 }
+.rising-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  filter: invert(1) hue-rotate(180deg);
+  mix-blend-mode: multiply;
+  opacity: .55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rising-bg { display: none; }
+}
