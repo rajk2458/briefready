@@ -62,3 +62,5 @@
 [data-theme="dark"] button[aria-pressed="true"] { background-color: #FDE068; }
 [data-theme="dark"] .mark { background: linear-gradient(transparent 56%, #3F6212 56%, #3F6212 92%, transparent 92%); }
 [data-theme="dark"] .rising-bg { filter: none; mix-blend-mode: screen; }
+
+button.start, [data-theme="dark"] button.start:not(.btn, .link) { background: linear-gradient(135deg, #9900FF, #6823C3 45%, #007BFF); color: #fff; border: 1.5px solid rgba(249,249,249,.7); border-radius: 999px; padding: 16px 44px; font-size: 1.25rem; font-weight: 700; box-shadow: 0 0 28px #9900FF, 0 0 60px rgba(0,123,255,.6); }
