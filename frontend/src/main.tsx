@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionConfig, motion } from 'framer-motion';
 import { analyze, Result } from './api';
 import './styles.css';
+import CosmicBG from './CosmicBG';
 import RisingLines from './RisingLines';
 
 type Brief = { id: number; text: string; result: Result; done: number[] };
@@ -134,4 +135,19 @@ function App() {
     <footer className="muted p-4 text-center text-sm">Built with BriefReady · Fast, structured project scoping</footer>
   </MotionConfig>;
 }
-createRoot(document.getElementById('root')!).render(<App />);
+function Root() {
+  const [page, setPage] = useState(location.hash);
+  useEffect(() => {
+    const change = () => { setPage(location.hash); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', change);
+    return () => window.removeEventListener('hashchange', change);
+  }, []);
+  if (page === '#studio') return <App />;
+  return <div style={{ position: 'fixed', inset: 0, background: '#05030F', overflow: 'hidden' }}>
+    <CosmicBG />
+    <div className="absolute inset-0 grid place-items-center">
+      <button className="start" onClick={() => { location.hash = 'studio'; }}>Start →</button>
+    </div>
+  </div>;
+}
+createRoot(document.getElementById('root')!).render(<Root />);
