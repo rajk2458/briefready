@@ -3,8 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { MotionConfig, motion } from 'framer-motion';
 import { analyze, Result } from './api';
 import './styles.css';
+import './studio.css';
 import CosmicBG from './CosmicBG';
-import RisingLines from './RisingLines';
 
 type Brief = { id: number; text: string; result: Result; done: number[] };
 const read = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
@@ -57,26 +57,22 @@ function App() {
   const added = r?.missing.filter(m => answers[m]?.trim()).map(m => `${m}: ${answers[m].trim()}.`) ?? [];
 
   const shown = b ?? { id: 204, text: templates.Website, result: null };
-  const pct = b ? score(b.result) : 46;
-  const gaps = b ? b.result.missing : ['Deadline', 'Budget', 'Hosting and domain'];
-  const items = b ? things(b.result) : ['Website', 'Contact form'];
+  const pct = b ? score(b.result) : 0;
+  const gaps = b ? b.result.missing : [];
+  const items = b ? things(b.result) : [];
 
-  return <MotionConfig reducedMotion="user">
-    <div aria-hidden className="rising-bg">
-      <RisingLines color="#60A5FA" horizonColor="#60A5FA" particles={200} riseSpeed={15} horizonOpacity={50} />
-    </div>
+  return <MotionConfig reducedMotion="user"><div className="studio">
     <header className="bar">
       <span className="flex items-center gap-2"><span className="logo"><Icon d="M6 3h9l4 4v14H6zM9 13l2 2 4-4" /></span><b className="display text-xl">BriefReady</b></span>
       <div className="flex gap-2">
-        <button aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setDark(!dark)}>{dark ? '☀️' : '🌙'}</button>
-        <button onClick={() => { open(); window.scrollTo(0, 0); }}>+ New brief</button>
+        <button className="round" aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setDark(!dark)}><Icon d={dark ? 'M12 8a4 4 0 100 8 4 4 0 000-8M12 2v3M12 19v3M2 12h3M19 12h3' : 'M20 14A8 8 0 1110 4a7 7 0 0010 10z'} /></button>
+        <button onClick={() => { open(); window.scrollTo(0, 0); }} className="round" aria-label="New brief"><Icon d="M12 5v14M5 12h14" /></button>
       </div>
     </header>
     <main className="mx-auto grid max-w-6xl items-start gap-5 p-4 md:grid-cols-[58fr_42fr]">
       <div className="min-w-0 space-y-5 md:col-start-1">
         <div className="space-y-3">
-          <p className="pill-live"><i />BRIEF STUDIO · RUNS IN YOUR BROWSER</p>
-          <h1>Turn unclear requests into <span className="mark">clear briefs.</span></h1>
+          <h1>Turn unclear requests into clear briefs.</h1>
           <p className="muted">Paste a messy client note. Spot scope gaps, deliverables & clarity score in seconds.</p>
         </div>
         <section className="card space-y-3">
@@ -112,8 +108,8 @@ function App() {
       </div>
       <aside className="min-w-0 space-y-5 md:col-start-2 md:row-span-2 md:row-start-1">
         <section className="card card-coral space-y-3">
-          <div className="flex flex-wrap justify-between gap-2"><span className="mono">{b ? 'LAST ANALYSED' : 'SAMPLE PREVIEW'} · BR-{String(shown.id).slice(-3)}</span><span className="tag">{pct >= 80 ? 'Brief Ready' : 'Needs Clarity'}</span></div>
-          <div className="flex items-center gap-3"><span className="mono text-5xl">{pct}%</span><b className="line-clamp-2 min-w-0">{shown.text}</b></div>
+          <div className="flex flex-wrap justify-between gap-2"><span className="mono">{b ? 'LAST ANALYSED' : 'NO BRIEF YET'}{b && ` · BR-${String(b.id).slice(-3)}`}</span><span className="tag">{!b ? 'Waiting' : pct >= 80 ? 'Brief Ready' : 'Needs Clarity'}</span></div>
+          <div className="flex items-center gap-3"><span className="metric"><span aria-hidden className="glow-orb" />{b ? `${pct}%` : '–'}</span><b className="line-clamp-2 min-w-0">{b ? shown.text : 'Analyse a request to see its score.'}</b></div>
           <progress aria-label="Clarity score" max={100} value={pct} />
           <div className="grid grid-cols-2 gap-2">{([['Scope Gaps', gaps], ['Deliverables', items]] as const).map(([n, l]) => <div key={n} className="mini"><b>{n}</b> <span className="mono">{l.length}</span><p className="muted truncate">{l[0] ?? 'None found'}</p></div>)}</div>
         </section>
@@ -128,12 +124,12 @@ function App() {
         {(all ? briefs : briefs.slice(0, 3)).map(x => <div key={x.id} className="card-subtle flex items-center gap-2">
           <button className="link min-w-0 flex-1 truncate text-left" aria-current={x.id === id} onClick={() => open(x)}>{x.text}</button>
           <span className={'tag mono chip-score-' + level(score(x.result))}>{score(x.result)}%</span>
-          <button aria-label="Delete brief" onClick={() => { setBriefs(briefs.filter(y => y.id !== x.id)); if (x.id === id) open(); }}>×</button>
+          <button className="round" aria-label="Delete brief" onClick={() => { setBriefs(briefs.filter(y => y.id !== x.id)); if (x.id === id) open(); }}>×</button>
         </div>)}
       </section>
     </main>
     <footer className="muted p-4 text-center text-sm">Built with BriefReady · Fast, structured project scoping</footer>
-  </MotionConfig>;
+  </div></MotionConfig>;
 }
 function Root() {
   const [page, setPage] = useState(location.hash);
