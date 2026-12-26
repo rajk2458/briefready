@@ -1,5 +1,21 @@
 @import "tailwindcss";
-body{background:#080B18;color:#e8eaf6;font-family:Inter,system-ui,sans-serif}
-.card{@apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-5}
-.btn{@apply rounded-xl bg-gradient-to-r from-[#8065FF] to-[#31C5F4] px-5 py-2.5 font-semibold text-white transition hover:scale-105 disabled:opacity-50}
-.field{@apply w-full rounded-xl border border-white/10 bg-[#10172A] p-3 outline-none focus:border-[#8065FF] focus:shadow-[0_0_24px_#8065ff55]}
+
+body { background: #FFF4DC; color: #111; font-family: "Space Grotesk", system-ui, sans-serif; }
+[aria-hidden] { display: none; }
+header p { display: inline-block; background: #FFD43B; color: #111; border: 3px solid #111; padding: 2px 12px; transform: rotate(-2deg); }
+h1 { text-transform: uppercase; }
+
+.card, .field, button, header p { box-shadow: 5px 5px 0 #111; }
+.card { background: #fff; border: 3px solid #111; padding: 20px; }
+.field { width: 100%; background: #fff; border: 3px solid #111; padding: 12px; outline: none; }
+.field:focus { background: #E7F5FF; box-shadow: 7px 7px 0 #7C5CFF; }
+
+button { background: #fff; border: 3px solid #111; padding: 8px 14px; font-weight: 700; cursor: pointer; transition: transform .1s, box-shadow .1s; }
+.btn { background: #FF6B9D; }
+button:active { transform: translate(5px, 5px); box-shadow: 0 0 0 #111; }
+button:focus-visible, input:focus-visible { outline: 3px solid #7C5CFF; outline-offset: 3px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+
+.card p[class*="text-[#F59E0B]"] { background: #FFD43B; color: #111; border: 3px solid #111; padding: 8px; font-weight: 700; }
+input[type="checkbox"] { accent-color: #111; width: 20px; height: 20px; flex: none; }
+.h-1 { height: 10px; background: #7C5CFF; border: 2px solid #111; }
