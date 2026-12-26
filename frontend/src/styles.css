@@ -1,0 +1,5 @@
+@import "tailwindcss";
+body{background:#080B18;color:#e8eaf6;font-family:Inter,system-ui,sans-serif}
+.card{@apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-5}
+.btn{@apply rounded-xl bg-gradient-to-r from-[#8065FF] to-[#31C5F4] px-5 py-2.5 font-semibold text-white transition hover:scale-105 disabled:opacity-50}
+.field{@apply w-full rounded-xl border border-white/10 bg-[#10172A] p-3 outline-none focus:border-[#8065FF] focus:shadow-[0_0_24px_#8065ff55]}
