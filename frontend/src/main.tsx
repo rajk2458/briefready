@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { MotionConfig, motion } from 'framer-motion';
 import { analyze, Result } from './api';
 import './styles.css';
-
+import RisingLines from './RisingLines';
 type Brief = { id: number; text: string; result: Result; done: number[] };
 const read = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
 const score = (r: Result) => Math.round(60 * (1 - r.missing.length / 7) + 40 * r.items.filter(i => i.status === 'Confirmed').length / (r.items.length || 1));
@@ -54,7 +54,10 @@ function App() {
   const gaps = b ? b.result.missing : ['Deadline', 'Budget', 'Hosting and domain'];
   const items = b ? things(b.result) : ['Website', 'Contact form'];
 
-  return <MotionConfig reducedMotion="user">
+    return <MotionConfig reducedMotion="user">
+    <div aria-hidden className="rising-bg">
+      <RisingLines color="#60A5FA" horizonColor="#60A5FA" particles={200} riseSpeed={15} horizonOpacity={50} />
+    </div>
     <header className="bar">
       <span className="flex items-center gap-2"><span className="logo"><Icon d="M6 3h9l4 4v14H6zM9 13l2 2 4-4" /></span><b className="display text-xl">BriefReady</b></span>
       <button onClick={() => { open(); window.scrollTo(0, 0); }}>+ New brief</button>
