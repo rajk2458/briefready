@@ -4,6 +4,7 @@ import { MotionConfig, motion } from 'framer-motion';
 import { analyze, Result } from './api';
 import './styles.css';
 import RisingLines from './RisingLines';
+
 type Brief = { id: number; text: string; result: Result; done: number[] };
 const read = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k)!) ?? d; } catch { return d; } };
 const score = (r: Result) => Math.round(60 * (1 - r.missing.length / 7) + 40 * r.items.filter(i => i.status === 'Confirmed').length / (r.items.length || 1));
@@ -30,6 +31,11 @@ function App() {
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [all, setAll] = useState(false);
+  const [dark, setDark] = useState(() => read('dark', matchMedia('(prefers-color-scheme: dark)').matches));
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    try { localStorage.setItem('dark', JSON.stringify(dark)); } catch {}
+  }, [dark]);
   useEffect(() => { try { localStorage.setItem('briefs', JSON.stringify(briefs)); } catch {} }, [briefs]);
   const b = briefs.find(x => x.id === id);
   const r = b?.result;
@@ -54,13 +60,16 @@ function App() {
   const gaps = b ? b.result.missing : ['Deadline', 'Budget', 'Hosting and domain'];
   const items = b ? things(b.result) : ['Website', 'Contact form'];
 
-    return <MotionConfig reducedMotion="user">
+  return <MotionConfig reducedMotion="user">
     <div aria-hidden className="rising-bg">
       <RisingLines color="#60A5FA" horizonColor="#60A5FA" particles={200} riseSpeed={15} horizonOpacity={50} />
     </div>
     <header className="bar">
       <span className="flex items-center gap-2"><span className="logo"><Icon d="M6 3h9l4 4v14H6zM9 13l2 2 4-4" /></span><b className="display text-xl">BriefReady</b></span>
-      <button onClick={() => { open(); window.scrollTo(0, 0); }}>+ New brief</button>
+      <div className="flex gap-2">
+        <button aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={() => setDark(!dark)}>{dark ? '☀️' : '🌙'}</button>
+        <button onClick={() => { open(); window.scrollTo(0, 0); }}>+ New brief</button>
+      </div>
     </header>
     <main className="mx-auto grid max-w-6xl items-start gap-5 p-4 md:grid-cols-[58fr_42fr]">
       <div className="min-w-0 space-y-5 md:col-start-1">
